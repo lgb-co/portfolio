@@ -5,6 +5,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import gsap from 'gsap';
 import '../shaders/RevealMaterial';
 import { isTouchDevice } from '../../../utils/deviceDetect';
+import { POEMS } from '../../../config/poems';
 /**
  * CorridorDecorations - Dekoracje korytarza.
  * 
@@ -320,14 +321,8 @@ const InspectableFrame = ({ frame, wallX, frameTexture, framePaintedTexture, CAB
 
 // =============================================
 // 古诗词挂轴 (POEM SCROLLS) — 运行时 CanvasTexture 中文竖排
+// 点击挂轴可打开编辑器修改内容（保存到 localStorage，同槽位挂轴同步）
 // =============================================
-const POEMS = [
-    { title: '静夜思', author: '李白', lines: ['床前明月光', '疑是地上霜', '举头望明月', '低头思故乡'] },
-    { title: '登鹳雀楼', author: '王之涣', lines: ['白日依山尽', '黄河入海流', '欲穷千里目', '更上一层楼'] },
-    { title: '江雪', author: '柳宗元', lines: ['千山鸟飞绝', '万径人踪灭', '孤舟蓑笠翁', '独钓寒江雪'] },
-    { title: '山行', author: '杜牧', lines: ['远上寒山石径斜', '白云生处有人家', '停车坐爱枫林晚', '霜叶红于二月花'] },
-];
-
 const KAI_FONT = '"KaiTi", "STKaiti", "楷体", "BiauKai", serif';
 
 const createPoemTexture = (poem) => {
@@ -380,14 +375,61 @@ const createPoemTexture = (poem) => {
     return tex;
 };
 
-const WallScroll = ({ poem, side, z, wallX, y = 0.2 }) => {
+const WallScroll = ({ defaultPoem, slot, side, z, wallX, y = 0.2 }) => {
+    const [poem, setPoem] = useState(() => {
+        try {
+            const saved = localStorage.getItem('lgb-poem-slot-' + slot);
+            if (saved) return JSON.parse(saved);
+        } catch (e) { /* localStorage 不可用时使用默认诗 */ }
+        return defaultPoem;
+    });
+    const [hovered, setHovered] = useState(false);
+    const groupRef = useRef();
+
     const texture = useMemo(() => createPoemTexture(poem), [poem]);
+    useEffect(() => () => { texture.dispose(); }, [texture]);
+
+    useEffect(() => {
+        if (hovered) document.body.style.cursor = 'pointer';
+        else document.body.style.cursor = 'auto';
+    }, [hovered]);
+
+    // 编辑器保存后同步同槽位挂轴
+    useEffect(() => {
+        const onSaved = (e) => {
+            if (e.detail && e.detail.slot === slot) setPoem(e.detail.poem);
+        };
+        window.addEventListener('poem-saved', onSaved);
+        return () => window.removeEventListener('poem-saved', onSaved);
+    }, [slot]);
+
+    // 悬停轻微放大
+    useFrame((_, delta) => {
+        if (!groupRef.current) return;
+        const target = hovered ? 1.06 : 1;
+        const s = THREE.MathUtils.lerp(groupRef.current.scale.x, target, delta * 8);
+        groupRef.current.scale.setScalar(s);
+    });
+
     return (
         <group
+            ref={groupRef}
             position={[side === 'left' ? -wallX + 0.04 : wallX - 0.04, y, z]}
             rotation={[0, side === 'left' ? Math.PI / 2 : -Math.PI / 2, 0]}
         >
-            <mesh>
+            {/* 点击热区：打开编辑器 */}
+            <mesh
+                onClick={(e) => {
+                    e.stopPropagation();
+                    window.dispatchEvent(new CustomEvent('open-poem-editor', { detail: { slot, poem } }));
+                }}
+                onPointerEnter={(e) => { e.stopPropagation(); setHovered(true); }}
+                onPointerLeave={() => setHovered(false)}
+            >
+                <planeGeometry args={[1.15, 2.2]} />
+                <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+            </mesh>
+            <mesh position={[0, 0, 0.01]}>
                 <planeGeometry args={[1.05, 2.1]} />
                 <meshBasicMaterial map={texture} toneMapped={false} side={THREE.DoubleSide} />
             </mesh>
@@ -694,7 +736,8 @@ const CorridorDecorations = ({ segmentLength, zOffset, corridorWidth = 4, corrid
                 return scrolls.map((s, i) => (
                     <WallScroll
                         key={`poem-${i}`}
-                        poem={s.poem}
+                        defaultPoem={s.poem}
+                        slot={i}
                         side={s.side}
                         z={zOffset + s.relZ}
                         wallX={wallX}
