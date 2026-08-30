@@ -318,6 +318,151 @@ const InspectableFrame = ({ frame, wallX, frameTexture, framePaintedTexture, CAB
     );
 };
 
+// =============================================
+// 古诗词挂轴 (POEM SCROLLS) — 运行时 CanvasTexture 中文竖排
+// =============================================
+const POEMS = [
+    { title: '静夜思', author: '李白', lines: ['床前明月光', '疑是地上霜', '举头望明月', '低头思故乡'] },
+    { title: '登鹳雀楼', author: '王之涣', lines: ['白日依山尽', '黄河入海流', '欲穷千里目', '更上一层楼'] },
+    { title: '江雪', author: '柳宗元', lines: ['千山鸟飞绝', '万径人踪灭', '孤舟蓑笠翁', '独钓寒江雪'] },
+    { title: '山行', author: '杜牧', lines: ['远上寒山石径斜', '白云生处有人家', '停车坐爱枫林晚', '霜叶红于二月花'] },
+];
+
+const KAI_FONT = '"KaiTi", "STKaiti", "楷体", "BiauKai", serif';
+
+const createPoemTexture = (poem) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 1024;
+    const ctx = canvas.getContext('2d');
+
+    // 纸面
+    ctx.fillStyle = '#fbf9f2';
+    ctx.fillRect(0, 0, 512, 1024);
+    // 内边框
+    ctx.strokeStyle = '#cfc7b2';
+    ctx.lineWidth = 5;
+    ctx.strokeRect(16, 20, 480, 984);
+    // 上下木轴
+    ctx.fillStyle = '#4a3b2a';
+    ctx.fillRect(0, 0, 512, 20);
+    ctx.fillRect(0, 1004, 512, 20);
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#2b2b2b';
+
+    // 题名列（最右）
+    ctx.font = `60px ${KAI_FONT}`;
+    [...poem.title].forEach((ch, i) => ctx.fillText(ch, 442, 120 + i * 78));
+
+    // 诗句列（从右往左）
+    ctx.font = `48px ${KAI_FONT}`;
+    const longest = Math.max(...poem.lines.map(l => l.length));
+    const lineGap = Math.min(84, Math.floor(900 / longest));
+    poem.lines.forEach((line, col) => {
+        const x = 344 - col * 92;
+        [...line].forEach((ch, i) => ctx.fillText(ch, x, 110 + i * lineGap));
+    });
+
+    // 落款 + 印章（最左）
+    ctx.font = `38px ${KAI_FONT}`;
+    [...poem.author].forEach((ch, i) => ctx.fillText(ch, 58, 640 + i * 54));
+    ctx.fillStyle = '#C3272B';
+    ctx.fillRect(30, 780, 56, 56);
+    ctx.fillStyle = '#fbf9f2';
+    ctx.font = `34px ${KAI_FONT}`;
+    ctx.fillText('印', 58, 810);
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    return tex;
+};
+
+const WallScroll = ({ poem, side, z, wallX, y = 0.2 }) => {
+    const texture = useMemo(() => createPoemTexture(poem), [poem]);
+    return (
+        <group
+            position={[side === 'left' ? -wallX + 0.04 : wallX - 0.04, y, z]}
+            rotation={[0, side === 'left' ? Math.PI / 2 : -Math.PI / 2, 0]}
+        >
+            <mesh>
+                <planeGeometry args={[1.05, 2.1]} />
+                <meshBasicMaterial map={texture} toneMapped={false} side={THREE.DoubleSide} />
+            </mesh>
+        </group>
+    );
+};
+
+// =============================================
+// 灯笼 (HANGING LANTERN) — 手绘风 3D 小组件
+// =============================================
+const createLanternTexture = () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 256;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#d97b3f';
+    ctx.fillRect(0, 0, 256, 256);
+    // 灯笼骨架竖纹
+    ctx.strokeStyle = 'rgba(90,40,20,0.55)';
+    ctx.lineWidth = 4;
+    for (let x = 32; x < 256; x += 48) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.quadraticCurveTo(256 - x < 128 ? x + 10 : x - 10, 128, x, 256);
+        ctx.stroke();
+    }
+    // 「诗」字
+    ctx.fillStyle = '#7a2418';
+    ctx.font = `130px ${KAI_FONT}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('诗', 128, 134);
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+};
+
+const HangingLantern = ({ z, ceilingY }) => {
+    const groupRef = useRef();
+    const texture = useMemo(() => createLanternTexture(), []);
+    useFrame((state) => {
+        if (groupRef.current) {
+            groupRef.current.rotation.z = Math.sin(state.clock.elapsedTime * 0.8 + z) * 0.06;
+        }
+    });
+    return (
+        <group ref={groupRef} position={[0, ceilingY, z]}>
+            {/* 挂绳 */}
+            <mesh position={[0, -0.28, 0]}>
+                <cylinderGeometry args={[0.008, 0.008, 0.56, 6]} />
+                <meshBasicMaterial color="#5a4a38" />
+            </mesh>
+            {/* 灯笼主体 */}
+            <mesh position={[0, -0.75, 0]} scale={[1, 1.15, 1]}>
+                <sphereGeometry args={[0.24, 20, 16]} />
+                <meshBasicMaterial map={texture} toneMapped={false} />
+            </mesh>
+            {/* 上下帽 */}
+            <mesh position={[0, -0.5, 0]}>
+                <cylinderGeometry args={[0.07, 0.07, 0.05, 12]} />
+                <meshBasicMaterial color="#7a4a2a" />
+            </mesh>
+            <mesh position={[0, -1.0, 0]}>
+                <cylinderGeometry args={[0.07, 0.07, 0.05, 12]} />
+                <meshBasicMaterial color="#7a4a2a" />
+            </mesh>
+            {/* 灯穗 */}
+            <mesh position={[0, -1.18, 0]}>
+                <cylinderGeometry args={[0.02, 0.01, 0.22, 6]} />
+                <meshBasicMaterial color="#C3272B" />
+            </mesh>
+        </group>
+    );
+};
+
 const CorridorDecorations = ({ segmentLength, zOffset, corridorWidth = 4, corridorHeight = 3.5, zClip = 100000, setCameraOverride }) => {
 
     const wallX = corridorWidth / 2 - 0.01;
@@ -404,10 +549,14 @@ const CorridorDecorations = ({ segmentLength, zOffset, corridorWidth = 4, corrid
             height: 2.5 / 1.785,
             y: 0.25,
             id: 'frame-3',
-            signature: "Empty canvas!\nWant your art here?\nContact me!",
+            image: '/textures/gallery/lgb_aesthetic.webp',
+            imagePainted: '/textures/gallery/lgb_aesthetic_painted.webp',
+            imageWidth: 0.72,
+            imageHeight: 1.44,
+            signature: 'aesthetic-director',
             signatureX: 0,
-            signatureY: 0,
-            signatureSize: 0.12,
+            signatureY: -0.52,
+            signatureSize: 0.11,
             signatureColor: '#333333'
         },
         {
@@ -417,10 +566,14 @@ const CorridorDecorations = ({ segmentLength, zOffset, corridorWidth = 4, corrid
             height: 2.5 / 1.785,
             y: 0.35,
             id: 'frame-4',
-            signature: "Empty canvas!\nWant your art here?\nContact me!",
+            image: '/textures/gallery/lgb_pv.webp',
+            imagePainted: '/textures/gallery/lgb_pv_painted.webp',
+            imageWidth: 0.72,
+            imageHeight: 1.44,
+            signature: 'AI ANIME PV',
             signatureX: 0,
-            signatureY: 0,
-            signatureSize: 0.12,
+            signatureY: -0.52,
+            signatureSize: 0.11,
             signatureColor: '#333333'
         },
     ], [zOffset]);
@@ -523,6 +676,36 @@ const CorridorDecorations = ({ segmentLength, zOffset, corridorWidth = 4, corrid
                 );
             })}
 
+            {/* =============================================
+                古诗词挂轴（左右墙面）+ 灯笼
+                =============================================
+                每段走廊 4 幅诗词挂轴 + 2 盏灯笼，
+                诗词按段轮换，全部内容运行时 CanvasTexture 生成。
+            */}
+            {(() => {
+                const segIdx = Math.abs(Math.round(zOffset / (segmentLength || 80)));
+                const poemBase = segIdx % POEMS.length;
+                const scrolls = [
+                    { poem: POEMS[poemBase], side: 'left', relZ: -8 },
+                    { poem: POEMS[(poemBase + 1) % POEMS.length], side: 'right', relZ: -28 },
+                    { poem: POEMS[(poemBase + 2) % POEMS.length], side: 'left', relZ: -44 },
+                    { poem: POEMS[(poemBase + 3) % POEMS.length], side: 'right', relZ: -70 },
+                ];
+                return scrolls.map((s, i) => (
+                    <WallScroll
+                        key={`poem-${i}`}
+                        poem={s.poem}
+                        side={s.side}
+                        z={zOffset + s.relZ}
+                        wallX={wallX}
+                        y={0.15}
+                    />
+                ));
+            })()}
+
+            <HangingLantern z={zOffset - 24} ceilingY={ceilingY} />
+            <HangingLantern z={zOffset - 70} ceilingY={ceilingY} />
+
             {/* === STOLIK (obrócony 90°, przy lewej ścianie) === */}
             <group position={[tableConfig.x, floorY, tableConfig.z]} rotation={[0, Math.PI / 2, 0]}>
                 {/* Nogi stolika */}
@@ -547,6 +730,16 @@ const CorridorDecorations = ({ segmentLength, zOffset, corridorWidth = 4, corrid
                     <meshBasicMaterial attach="material-3" color="#e0e0e0" />   {/* Bottom */}
                     <meshBasicMaterial color="#e0e0e0" attach="material-4" map={woodTexture} /> {/* Front */}
                     <meshBasicMaterial color="#e0e0e0" attach="material-5" map={woodTexture} /> {/* Back */}
+                </mesh>
+
+                {/* 一摞书 (BOOK STACK) */}
+                <mesh position={[-0.35, tableConfig.height + tableConfig.topThickness + 0.05, 0.25]} rotation={[0, 0.35, 0]}>
+                    <boxGeometry args={[0.42, 0.07, 0.3]} />
+                    <meshBasicMaterial color="#8a4a3a" />
+                </mesh>
+                <mesh position={[-0.33, tableConfig.height + tableConfig.topThickness + 0.12, 0.23]} rotation={[0, 0.12, 0]}>
+                    <boxGeometry args={[0.38, 0.06, 0.27]} />
+                    <meshBasicMaterial color="#4a6a7a" />
                 </mesh>
 
                 {/* KWIATEK NA STOLE */}

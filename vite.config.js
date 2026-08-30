@@ -5,7 +5,7 @@ import { generateSeoHtml } from './seo-plugin.js';
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: '/portfolio/',
+  base: '/',
   plugins: [react(), viteCompression(), generateSeoHtml()],
   server: {
     proxy: {

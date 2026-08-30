@@ -22,4 +22,4 @@ Allow: /
 User-agent: Meta-ExternalAgent
 Allow: /
 
-Sitemap: https://lgb-co.github.io/portfolio/sitemap.xml
+Sitemap: https://lgb-co.github.io/sitemap.xml

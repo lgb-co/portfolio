@@ -36,7 +36,7 @@ const Experience = ({ isLoaded, onSceneReady, performanceTier }) => {
     const { setCameraOverride } = useInfiniteCamera({
         segmentLength: 80,
         scrollSpeed: 0.025,
-        parallaxIntensity: 0.4,
+        parallaxIntensity: 0.55,
         smoothing: 0.06,
         scrollEnabled: hasEntered && !isTeleporting && !isInRoom,
         parallaxEnabled: hasEntered && !isTeleporting && !isInRoom

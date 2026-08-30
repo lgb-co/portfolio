@@ -60,8 +60,8 @@ const useInfiniteCamera = ({
     const blendInFrames = useRef(0);
     const savedRotation = useRef({ x: 0, y: 0, z: 0 });
 
-    // Limits for swipe glance (in radians, ~15 degrees each way)
-    const MAX_SWIPE_GLANCE = 0.26;
+    // Limits for swipe glance (in radians, ~20 degrees each way)
+    const MAX_SWIPE_GLANCE = 0.34;
 
     // Store last known mouse position (normalized -1 to 1)
     const lastMousePos = useRef({ x: 0, y: 0 });
@@ -271,6 +271,12 @@ const useInfiniteCamera = ({
             onDrag: (e) => {
                 if (e.event.touches && e.event.touches.length > 0) {
                     handleTouchMove(e.event);
+                } else if (e.event.buttons > 0 && typeof e.event.movementX === 'number') {
+                    // 鼠标按住拖动 → 左右转头观看两侧墙面
+                    if (parallaxEnabledRef.current) {
+                        const next = targetSwipeGlance.current - e.event.movementX * 0.0022;
+                        targetSwipeGlance.current = Math.max(-MAX_SWIPE_GLANCE, Math.min(MAX_SWIPE_GLANCE, next));
+                    }
                 }
             }
         });
@@ -344,7 +350,7 @@ const useInfiniteCamera = ({
             camera.position.y = 0.2 + parallax.current.y;
 
             // Look direction with glance + swipe glance
-            const lookX = parallax.current.x * 0.3 + glanceOffset.current * 3 + swipeGlance.current * 4;
+            const lookX = parallax.current.x * 0.7 + glanceOffset.current * 3 + swipeGlance.current * 4;
 
             // BLEND-IN PHASE: Smoothly transition from saved rotation to lookAt
             if (blendInFrames.current > 0) {
@@ -383,7 +389,7 @@ const useInfiniteCamera = ({
             camera.position.y = 0.2 + parallax.current.y;
 
             // Look direction with parallax offset
-            const lookX = parallax.current.x * 0.3 + swipeGlance.current * 4;
+            const lookX = parallax.current.x * 0.7 + swipeGlance.current * 4;
             camera.lookAt(lookX, 0.13 + parallax.current.y, camera.position.z - 10);
         }
     });

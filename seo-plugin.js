@@ -46,10 +46,10 @@ function buildJsonLd(globalInfo, projects, studio, awards, faqList) {
     // --- 1. Person: Central node of the Knowledge Graph ---
     const person = {
         '@type': 'Person',
-        '@id': 'https://lgb-co.github.io/portfolio/#person',
+        '@id': 'https://lgb-co.github.io/#person',
         name: 'LGB-CO',
         alternateName: ['LGB-CO', 'LGB-CO', 'LGB-CO'],
-        url: 'https://lgb-co.github.io/portfolio',
+        url: 'https://lgb-co.github.io',
         jobTitle: 'AI Creator',
         description: globalInfo?.aboutMe || 'Creative developer specializing in 3D web experiences.',
         knowsAbout: ['React', 'Three.js', 'JavaScript', 'TypeScript', 'GSAP', 'Next.js', 'WebGL', '3D Graphics', 'Web Development'],
@@ -67,21 +67,21 @@ function buildJsonLd(globalInfo, projects, studio, awards, faqList) {
     // --- 2. WebSite ---
     const website = {
         '@type': 'WebSite',
-        '@id': 'https://lgb-co.github.io/portfolio/#website',
-        url: 'https://lgb-co.github.io/portfolio',
+        '@id': 'https://lgb-co.github.io/#website',
+        url: 'https://lgb-co.github.io',
         name: globalInfo?.siteTitle || 'LGB-CO | Creative 3D Portfolio',
         description: globalInfo?.siteDescription || 'Interactive 3D Developer Portfolio by LGB-CO',
-        publisher: { '@id': 'https://lgb-co.github.io/portfolio/#person' }
+        publisher: { '@id': 'https://lgb-co.github.io/#person' }
     };
     graph.push(website);
 
     // --- 3. ProfilePage ---
     const profilePage = {
         '@type': 'ProfilePage',
-        '@id': 'https://lgb-co.github.io/portfolio/#profilepage',
-        url: 'https://lgb-co.github.io/portfolio',
-        mainEntity: { '@id': 'https://lgb-co.github.io/portfolio/#person' },
-        about: { '@id': 'https://lgb-co.github.io/portfolio/#person' }
+        '@id': 'https://lgb-co.github.io/#profilepage',
+        url: 'https://lgb-co.github.io',
+        mainEntity: { '@id': 'https://lgb-co.github.io/#person' },
+        about: { '@id': 'https://lgb-co.github.io/#person' }
     };
     graph.push(profilePage);
 
@@ -89,7 +89,7 @@ function buildJsonLd(globalInfo, projects, studio, awards, faqList) {
     if (faqList && faqList.length > 0) {
         const faqPage = {
             '@type': 'FAQPage',
-            '@id': 'https://lgb-co.github.io/portfolio/#faq',
+            '@id': 'https://lgb-co.github.io/#faq',
             mainEntity: faqList.map(item => ({
                 '@type': 'Question',
                 name: item.question,
@@ -106,7 +106,7 @@ function buildJsonLd(globalInfo, projects, studio, awards, faqList) {
     if (projects && projects.length > 0) {
         graph.push({
             '@type': 'ItemList',
-            '@id': 'https://lgb-co.github.io/portfolio/#projectslist',
+            '@id': 'https://lgb-co.github.io/#projectslist',
             name: 'Portfolio Projects by LGB-CO',
             description: 'Selected web development projects showcasing React, Three.js, and creative frontend engineering.',
             numberOfItems: projects.length,
@@ -118,7 +118,7 @@ function buildJsonLd(globalInfo, projects, studio, awards, faqList) {
                     name: p.seoTitle || p.title,
                     description: p.seoDescription || p.description || '',
                     url: p.url || undefined,
-                    creator: { '@id': 'https://lgb-co.github.io/portfolio/#person' },
+                    creator: { '@id': 'https://lgb-co.github.io/#person' },
                     ...(p.techStack && p.techStack.length > 0 ? {
                         keywords: p.techStack.map(t => TECH_STACK_NAMES[t] || t).join(', ')
                     } : {}),
@@ -131,11 +131,11 @@ function buildJsonLd(globalInfo, projects, studio, awards, faqList) {
             const projectSlug = p.title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
             graph.push({
                 '@type': 'CreativeWork',
-                '@id': `https://lgb-co.github.io/portfolio/#project-${projectSlug}`,
+                '@id': `https://lgb-co.github.io/#project-${projectSlug}`,
                 name: p.seoTitle || p.title,
                 description: p.seoDescription || p.description || '',
                 url: p.url || undefined,
-                creator: { '@id': 'https://lgb-co.github.io/portfolio/#person' },
+                creator: { '@id': 'https://lgb-co.github.io/#person' },
                 ...(p.techStack && p.techStack.length > 0 ? {
                     keywords: p.techStack.map(t => TECH_STACK_NAMES[t] || t).join(', ')
                 } : {}),
@@ -158,66 +158,66 @@ function buildJsonLd(globalInfo, projects, studio, awards, faqList) {
 
                 graph.push({
                     '@type': 'VideoObject',
-                    '@id': `https://lgb-co.github.io/portfolio/#${studioSlug}`,
+                    '@id': `https://lgb-co.github.io/#${studioSlug}`,
                     name: s.seoTitle || s.title,
                     description: s.seoDescription || s.description || '',
                     url: s.url || undefined,
                     contentUrl: s.url || undefined,
                     ...(embedUrl ? { embedUrl } : {}),
-                    thumbnailUrl: s.thumbnailUrl || 'https://lgb-co.github.io/portfolio/og-image.webp',
+                    thumbnailUrl: s.thumbnailUrl || 'https://lgb-co.github.io/og-image.webp',
                     ...(s.duration ? { duration: `PT${s.duration.replace(':', 'M')}S` } : {}),
                     ...(s.date ? { uploadDate: formatIsoDate(s.date) } : {}),
                     ...(s.views ? { interactionStatistic: { '@type': 'InteractionCounter', interactionType: 'https://schema.org/WatchAction', userInteractionCount: s.views } } : {}),
-                    author: { '@id': 'https://lgb-co.github.io/portfolio/#person' },
+                    author: { '@id': 'https://lgb-co.github.io/#person' },
                 });
             } else if (s.platform === 'blog') {
                 graph.push({
                     '@type': 'Article',
-                    '@id': `https://lgb-co.github.io/portfolio/#${studioSlug}`,
+                    '@id': `https://lgb-co.github.io/#${studioSlug}`,
                     headline: s.seoTitle || s.title,
                     description: s.seoDescription || s.description || '',
                     url: s.url || undefined,
-                    image: s.thumbnailUrl || 'https://lgb-co.github.io/portfolio/og-image.webp',
+                    image: s.thumbnailUrl || 'https://lgb-co.github.io/og-image.webp',
                     ...(s.date ? { datePublished: formatIsoDate(s.date) } : {}),
                     ...(s.readTime ? { timeRequired: `PT${s.readTime.replace(' min', '')}M` } : {}),
-                    author: { '@id': 'https://lgb-co.github.io/portfolio/#person' },
+                    author: { '@id': 'https://lgb-co.github.io/#person' },
                 });
             } else if (s.platform === 'tiktok') {
                 graph.push({
                     '@type': 'VideoObject',
-                    '@id': `https://lgb-co.github.io/portfolio/#${studioSlug}`,
+                    '@id': `https://lgb-co.github.io/#${studioSlug}`,
                     name: s.seoTitle || s.title,
                     description: s.seoDescription || s.description || '',
                     url: s.url || undefined,
                     contentUrl: s.url || undefined,
-                    thumbnailUrl: s.thumbnailUrl || 'https://lgb-co.github.io/portfolio/og-image.webp',
+                    thumbnailUrl: s.thumbnailUrl || 'https://lgb-co.github.io/og-image.webp',
                     ...(s.date ? { uploadDate: formatIsoDate(s.date) } : {}),
                     ...(s.views ? { interactionStatistic: { '@type': 'InteractionCounter', interactionType: 'https://schema.org/WatchAction', userInteractionCount: s.views } } : {}),
                     ...(s.likes ? { aggregateRating: { '@type': 'AggregateRating', ratingCount: s.likes } } : {}),
-                    author: { '@id': 'https://lgb-co.github.io/portfolio/#person' },
+                    author: { '@id': 'https://lgb-co.github.io/#person' },
                 });
             } else if (s.platform === 'instagram' || s.platform === 'x' || s.platform === 'linkedin') {
                 graph.push({
                     '@type': 'SocialMediaPosting',
-                    '@id': `https://lgb-co.github.io/portfolio/#${studioSlug}`,
+                    '@id': `https://lgb-co.github.io/#${studioSlug}`,
                     headline: s.seoTitle || s.title,
                     description: s.seoDescription || s.description || '',
                     url: s.url || undefined,
-                    image: s.thumbnailUrl || 'https://lgb-co.github.io/portfolio/og-image.webp',
+                    image: s.thumbnailUrl || 'https://lgb-co.github.io/og-image.webp',
                     ...(s.date ? { datePublished: formatIsoDate(s.date) } : {}),
                     ...(s.likes ? { interactionStatistic: { '@type': 'InteractionCounter', interactionType: 'https://schema.org/LikeAction', userInteractionCount: s.likes } } : {}),
-                    author: { '@id': 'https://lgb-co.github.io/portfolio/#person' },
+                    author: { '@id': 'https://lgb-co.github.io/#person' },
                 });
             } else if (s.platform === 'codrops') {
                 graph.push({
                     '@type': 'Article',
-                    '@id': `https://lgb-co.github.io/portfolio/#${studioSlug}`,
+                    '@id': `https://lgb-co.github.io/#${studioSlug}`,
                     headline: s.seoTitle || s.title,
                     description: s.seoDescription || s.description || '',
                     url: s.url || undefined,
-                    image: s.thumbnailUrl || 'https://lgb-co.github.io/portfolio/og-image.webp',
+                    image: s.thumbnailUrl || 'https://lgb-co.github.io/og-image.webp',
                     ...(s.date ? { datePublished: formatIsoDate(s.date) } : {}),
-                    author: { '@id': 'https://lgb-co.github.io/portfolio/#person' },
+                    author: { '@id': 'https://lgb-co.github.io/#person' },
                 });
             }
         });
@@ -228,7 +228,7 @@ function buildJsonLd(globalInfo, projects, studio, awards, faqList) {
         const categoryLabels = { sotd: 'Site of the Day', sotm: 'Site of the Month', other: 'Honorable Mention' };
         graph.push({
             '@type': 'ItemList',
-            '@id': 'https://lgb-co.github.io/portfolio/#awardslist',
+            '@id': 'https://lgb-co.github.io/#awardslist',
             name: 'Web Design Awards received by LGB-CO',
             numberOfItems: awards.length,
             itemListElement: awards.map((a, i) => ({
@@ -241,7 +241,7 @@ function buildJsonLd(globalInfo, projects, studio, awards, faqList) {
                     url: a.url || undefined,
                     description: a.seoDescription || undefined,
                     award: categoryLabels[a.category] || a.category,
-                    creator: { '@id': 'https://lgb-co.github.io/portfolio/#person' },
+                    creator: { '@id': 'https://lgb-co.github.io/#person' },
                 }
             }))
         });
@@ -272,7 +272,7 @@ function buildLlmsTxt(globalInfo, projects, studio, awards, faqList) {
         content += `## Selected Portfolio Projects\n`;
         projects.forEach(p => {
             const tech = p.techStack ? ` (Tech: ${p.techStack.map(t => TECH_STACK_NAMES[t] || t).join(', ')})` : '';
-            content += `- [${p.seoTitle || p.title}](${p.url || 'https://lgb-co.github.io/portfolio'}): ${p.seoDescription || p.description || ''}${tech}\n`;
+            content += `- [${p.seoTitle || p.title}](${p.url || 'https://lgb-co.github.io'}): ${p.seoDescription || p.description || ''}${tech}\n`;
         });
         content += `\n`;
     }
@@ -280,7 +280,7 @@ function buildLlmsTxt(globalInfo, projects, studio, awards, faqList) {
     if (studio && studio.length > 0) {
         content += `## Studio Content & Publications\n`;
         studio.forEach(s => {
-            content += `- [${s.seoTitle || s.title} (${s.platform})](${s.url || 'https://lgb-co.github.io/portfolio'}): ${s.seoDescription || s.description || ''}\n`;
+            content += `- [${s.seoTitle || s.title} (${s.platform})](${s.url || 'https://lgb-co.github.io'}): ${s.seoDescription || s.description || ''}\n`;
         });
         content += `\n`;
     }
@@ -290,7 +290,7 @@ function buildLlmsTxt(globalInfo, projects, studio, awards, faqList) {
         const categoryLabels = { sotd: 'Site of the Day', sotm: 'Site of the Month', other: 'Honorable Mention' };
         awards.forEach(a => {
             const category = categoryLabels[a.category] || a.category;
-            content += `- **${category}** — [${a.seoTitle || a.title}](${a.url || 'https://lgb-co.github.io/portfolio'}): Awarded on ${a.date || 'unknown'}. ${a.seoDescription || ''}\n`;
+            content += `- **${category}** — [${a.seoTitle || a.title}](${a.url || 'https://lgb-co.github.io'}): Awarded on ${a.date || 'unknown'}. ${a.seoDescription || ''}\n`;
         });
         content += `\n`;
     }

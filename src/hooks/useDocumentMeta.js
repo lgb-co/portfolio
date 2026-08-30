@@ -82,12 +82,12 @@ export function useDocumentMeta() {
         if (ogDesc) ogDesc.setAttribute('content', meta.description);
 
         const ogUrl = document.querySelector('meta[property="og:url"]');
-        if (ogUrl) ogUrl.setAttribute('content', `https://lgb-co.github.io/portfolio${meta.path}`);
+        if (ogUrl) ogUrl.setAttribute('content', `https://lgb-co.github.io${meta.path}`);
 
         // Update canonical link to ensure virtual routes are correctly indexable as separate pages
         const canonicalTag = document.querySelector('link[rel="canonical"]');
         if (canonicalTag) {
-            canonicalTag.setAttribute('href', `https://lgb-co.github.io/portfolio${meta.path}`);
+            canonicalTag.setAttribute('href', `https://lgb-co.github.io${meta.path}`);
         }
 
         // Push to browser history (only if not handling a popstate event and room actually changed)

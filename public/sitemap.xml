@@ -1,31 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://lgb-co.github.io/portfolio/</loc>
+    <loc>https://lgb-co.github.io/</loc>
     <lastmod>2026-07-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://lgb-co.github.io/portfolio/gallery</loc>
+    <loc>https://lgb-co.github.io/gallery</loc>
     <lastmod>2026-07-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://lgb-co.github.io/portfolio/about</loc>
+    <loc>https://lgb-co.github.io/about</loc>
     <lastmod>2026-07-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://lgb-co.github.io/portfolio/studio</loc>
+    <loc>https://lgb-co.github.io/studio</loc>
     <lastmod>2026-07-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://lgb-co.github.io/portfolio/contact</loc>
+    <loc>https://lgb-co.github.io/contact</loc>
     <lastmod>2026-07-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
