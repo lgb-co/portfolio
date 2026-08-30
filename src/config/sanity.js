@@ -2,7 +2,7 @@ import { createClient } from '@sanity/client';
 import { createImageUrlBuilder } from '@sanity/image-url';
 
 export const sanityClient = createClient({
-    projectId: 'YOUR_PROJECT_ID', // TODO: 如需接自己的 Sanity CMS，填入 Project ID；留此占位符则使用本地兜底内容
+    projectId: 'your-project-id', // TODO: 如需接自己的 Sanity CMS，填入 Project ID；留此占位符则使用本地兜底内容
     dataset: 'production',
     useCdn: true, // `false` dla środowiska dev, `true` dla produkcji żeby było szybciej
     apiVersion: '2024-03-01', // aktualna data API
