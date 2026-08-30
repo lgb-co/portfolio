@@ -350,7 +350,7 @@ const useInfiniteCamera = ({
             camera.position.y = 0.2 + parallax.current.y;
 
             // Look direction with glance + swipe glance
-            const lookX = parallax.current.x * 0.7 + glanceOffset.current * 3 + swipeGlance.current * 4;
+            const lookX = parallax.current.x * 5.5 + glanceOffset.current * 3 + swipeGlance.current * 4;
 
             // BLEND-IN PHASE: Smoothly transition from saved rotation to lookAt
             if (blendInFrames.current > 0) {
@@ -389,7 +389,7 @@ const useInfiniteCamera = ({
             camera.position.y = 0.2 + parallax.current.y;
 
             // Look direction with parallax offset
-            const lookX = parallax.current.x * 0.7 + swipeGlance.current * 4;
+            const lookX = parallax.current.x * 5.5 + swipeGlance.current * 4;
             camera.lookAt(lookX, 0.13 + parallax.current.y, camera.position.z - 10);
         }
     });
